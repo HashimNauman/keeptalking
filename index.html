@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Keep Talking — The ledger for the other side of the table</title>
+<meta name="description" content="AI knows the contract inside out. You know the people signing it. A concept for relationship capital in procurement.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F4F4F1;
+  --paper-2:#ECECE7;
+  --ink:#17171A;
+  --ink-soft:#5A5A62;
+  --ink-faint:#8E8E96;
+  --line:#DDDDD6;
+  --rose:#B23A5C;
+  --rose-soft:rgba(178,58,92,.09);
+  --coal:#151518;
+  --coal-2:#1B1B20;
+  --coal-line:#2B2B33;
+  --coal-line-soft:#232329;
+  --on-coal:#ECECE8;
+  --on-coal-soft:#9A9AA4;
+  --on-coal-faint:#63636D;
+  --rose-bright:#E06A88;
+  --sans:'Outfit',system-ui,-apple-system,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+  --ease:cubic-bezier(0.16,1,0.3,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--sans);
+  background:var(--paper);
+  color:var(--ink);
+  font-size:16px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+::selection{background:var(--rose);color:#fff}
+
+/* grain — fixed, pointer-events none */
+.grain{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:.35;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.wrap{max-width:1400px;margin:0 auto;padding:0 24px}
+@media(min-width:768px){.wrap{padding:0 48px}}
+
+/* ---------- NAV ---------- */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:50;
+  border-bottom:1px solid transparent;
+  transition:background .4s var(--ease),border-color .4s var(--ease);
+}
+nav.scrolled{background:rgba(244,244,241,.85);backdrop-filter:blur(14px);border-color:var(--line)}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;max-width:1400px;margin:0 auto}
+@media(min-width:768px){.nav-inner{padding:18px 48px}}
+.brand{font-weight:700;letter-spacing:-.02em;font-size:1.05rem;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:10px}
+.brand-dot{width:8px;height:8px;background:var(--rose);border-radius:50%;display:inline-block;animation:breathe 3.2s var(--ease) infinite}
+@keyframes breathe{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.72);opacity:.55}}
+.nav-tag{font-family:var(--mono);font-size:.68rem;color:var(--ink-faint);letter-spacing:.08em;text-transform:uppercase;display:none}
+@media(min-width:640px){.nav-tag{display:block}}
+.nav-cta{font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);text-decoration:none;border:1px solid var(--ink);padding:8px 16px;border-radius:99px;transition:all .25s var(--ease)}
+.nav-cta:hover{background:var(--ink);color:var(--paper)}
+.nav-cta:active{transform:scale(.97)}
+
+/* ---------- HERO ---------- */
+.hero{min-height:100dvh;display:flex;align-items:center;padding-top:96px;padding-bottom:64px;position:relative}
+.hero-grid{display:grid;grid-template-columns:1fr;gap:56px;width:100%;align-items:center}
+@media(min-width:960px){.hero-grid{grid-template-columns:1.45fr 1fr;gap:72px}}
+.eyebrow{font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);display:flex;align-items:center;gap:12px;margin-bottom:28px}
+.eyebrow::before{content:"";width:32px;height:1px;background:var(--rose)}
+h1{font-size:clamp(2.5rem,6vw,4.6rem);line-height:.98;letter-spacing:-.035em;font-weight:700}
+h1 .strike{position:relative;color:var(--ink-faint);white-space:nowrap}
+h1 .strike::after{content:"";position:absolute;left:-2%;right:-2%;top:52%;height:3px;background:var(--rose);transform:scaleX(0);transform-origin:left;animation:strike 1s var(--ease) 1.4s forwards}
+@keyframes strike{to{transform:scaleX(1)}}
+h1 .accent{color:var(--rose)}
+.hero-sub{margin-top:28px;font-size:1.08rem;color:var(--ink-soft);max-width:52ch;font-weight:400}
+.hero-sub strong{color:var(--ink);font-weight:600}
+.hero-actions{margin-top:36px;display:flex;gap:14px;flex-wrap:wrap}
+.btn{font-family:var(--mono);font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;padding:13px 24px;border-radius:99px;transition:all .25s var(--ease);display:inline-block}
+.btn:active{transform:scale(.97) translateY(1px)}
+.btn-solid{background:var(--ink);color:var(--paper);border:1px solid var(--ink)}
+.btn-solid:hover{background:var(--rose);border-color:var(--rose)}
+.btn-ghost{border:1px solid var(--line);color:var(--ink-soft)}
+.btn-ghost:hover{border-color:var(--ink);color:var(--ink)}
+
+/* hero signal card */
+.signal-card{
+  background:var(--coal);color:var(--on-coal);border-radius:20px;padding:28px;
+  border:1px solid rgba(255,255,255,.08);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 24px 48px -20px rgba(21,21,24,.35);
+  position:relative;overflow:hidden;
+}
+.signal-card::after{content:"";position:absolute;top:0;bottom:0;width:60px;left:-80px;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.055),transparent);
+  animation:scan 4.5s var(--ease) infinite}
+@keyframes scan{0%{left:-80px}60%,100%{left:110%}}
+.signal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.signal-title{font-family:var(--mono);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--on-coal-soft)}
+.signal-live{font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;color:var(--rose-bright);display:flex;align-items:center;gap:7px}
+.signal-live::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--rose-bright);animation:breathe 2.4s var(--ease) infinite}
+.signal-row{display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-top:1px solid var(--coal-line-soft);font-size:.86rem}
+.signal-row:first-of-type{border-top:none}
+.signal-k{color:var(--on-coal-soft)}
+.signal-v{font-family:var(--mono);font-size:.8rem;color:var(--on-coal)}
+.signal-v.bad{color:var(--rose-bright)}
+.signal-note{margin-top:18px;padding-top:16px;border-top:1px dashed var(--coal-line);font-size:.78rem;color:var(--on-coal-faint);line-height:1.55}
+.signal-note em{color:var(--on-coal-soft);font-style:normal}
+
+/* ---------- MARQUEE ---------- */
+.marquee{border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;padding:16px 0;background:var(--paper-2)}
+.marquee-track{display:flex;gap:48px;width:max-content;animation:marquee 34s linear infinite}
+.marquee span{font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);white-space:nowrap;display:flex;align-items:center;gap:48px}
+.marquee span i{font-style:normal;color:var(--rose)}
+@keyframes marquee{to{transform:translateX(-50%)}}
+
+/* ---------- SECTIONS ---------- */
+section{padding:110px 0}
+.sec-head{margin-bottom:64px;max-width:720px}
+.sec-head h2{font-size:clamp(1.9rem,3.6vw,3rem);letter-spacing:-.03em;line-height:1.05;font-weight:700}
+.sec-head p{margin-top:18px;color:var(--ink-soft);font-size:1.02rem;max-width:58ch}
+
+/* solved vs unsolved */
+.ledger-compare{display:grid;grid-template-columns:1fr;gap:0;border-top:1px solid var(--line)}
+@media(min-width:880px){.ledger-compare{grid-template-columns:1fr 1.25fr}}
+.compare-col{padding:40px 0}
+@media(min-width:880px){
+  .compare-col:first-child{padding-right:56px;border-right:1px solid var(--line)}
+  .compare-col:last-child{padding-left:56px}
+}
+.compare-label{font-family:var(--mono);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;margin-bottom:28px;display:flex;align-items:center;gap:10px}
+.compare-label.solved{color:var(--ink-faint)}
+.compare-label.unsolved{color:var(--rose)}
+.compare-item{display:flex;align-items:baseline;gap:18px;padding:17px 0;border-top:1px solid var(--line)}
+.compare-idx{font-family:var(--mono);font-size:.7rem;color:var(--ink-faint);min-width:28px}
+.compare-body h3{font-size:1.05rem;font-weight:600;letter-spacing:-.01em}
+.compare-col:first-child .compare-body h3{color:var(--ink-soft);font-weight:500}
+.compare-body p{font-size:.86rem;color:var(--ink-faint);margin-top:3px;max-width:44ch}
+.tag{font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;padding:3px 9px;border-radius:99px;margin-left:auto;flex-shrink:0}
+.tag.auto{border:1px solid var(--line);color:var(--ink-faint)}
+.tag.unbanked{background:var(--rose-soft);color:var(--rose);border:1px solid rgba(178,58,92,.25)}
+.compare-punch{margin-top:36px;font-size:1.15rem;line-height:1.5;color:var(--ink);max-width:40ch;font-weight:500}
+.compare-punch em{color:var(--rose);font-style:normal}
+
+/* ---------- LEDGER (editorial index) ---------- */
+.ledger-layout{display:grid;grid-template-columns:1fr;gap:56px}
+@media(min-width:1040px){
+  .ledger-layout{grid-template-columns:1fr 1.15fr;gap:0;align-items:stretch}
+  .ledger-left{padding-right:56px}
+  .ledger-right{border-left:1px solid var(--line);padding-left:56px}
+}
+.vendor-row{display:grid;grid-template-columns:40px 1fr auto;gap:18px;align-items:baseline;
+  width:100%;text-align:left;padding:21px 0;background:transparent;border:none;border-top:1px solid var(--line);
+  cursor:pointer;color:var(--ink);font-family:var(--sans);position:relative}
+.vendor-row:last-of-type{border-bottom:1px solid var(--line)}
+.v-rank{font-family:var(--mono);font-size:.72rem;color:var(--ink-faint);transition:color .3s var(--ease)}
+.v-name{display:block;font-size:1.32rem;font-weight:600;letter-spacing:-.02em;line-height:1.15;transition:color .3s var(--ease),transform .3s var(--ease)}
+.v-meta{display:block;font-family:var(--mono);font-size:.65rem;color:var(--ink-faint);letter-spacing:.04em;margin-top:6px}
+.v-right{text-align:right}
+.v-index{display:block;font-family:var(--mono);font-size:1.02rem;font-weight:600;letter-spacing:-.01em}
+.v-temp{display:flex;align-items:center;gap:8px;justify-content:flex-end;font-family:var(--mono);font-size:.62rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);margin-top:6px}
+.temp-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.temp-strong .temp-dot{background:var(--ink)}
+.temp-warm .temp-dot{background:var(--ink-soft)}
+.temp-stable .temp-dot{background:transparent;border:1.5px solid var(--ink-soft)}
+.temp-unproven .temp-dot{background:transparent;border:1.5px dashed var(--ink-faint)}
+.temp-strained .temp-dot,.temp-cold .temp-dot{background:var(--rose);animation:breathe 2.2s var(--ease) infinite}
+.vendor-row:hover .v-name{color:var(--rose)}
+.vendor-row.active .v-name{color:var(--rose);transform:translateX(6px)}
+.vendor-row.active .v-rank{color:var(--rose)}
+.vendor-row:focus-visible{outline:2px solid var(--rose);outline-offset:-2px}
+.ledger-footnote{margin-top:20px;font-family:var(--mono);font-size:.66rem;color:var(--ink-faint);letter-spacing:.04em}
+
+/* detail column — divider structure, no card */
+@media(min-width:1040px){.panel{position:sticky;top:96px}}
+.panel-head{padding:0 0 24px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.panel-head h3{font-size:1.6rem;font-weight:700;letter-spacing:-.025em}
+.panel-head .meta{font-family:var(--mono);font-size:.68rem;color:var(--ink-faint);margin-top:7px;letter-spacing:.04em}
+.ring-wrap{position:relative;width:92px;height:92px;flex-shrink:0}
+.ring-wrap svg{transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:var(--paper-2);stroke-width:5}
+.ring-fg{fill:none;stroke:var(--rose);stroke-width:5;stroke-linecap:round;transition:stroke-dashoffset 1.1s var(--ease)}
+.ring-num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-num b{font-family:var(--mono);font-size:1.15rem;font-weight:600;letter-spacing:-.02em}
+.ring-num span{font-family:var(--mono);font-size:.52rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint)}
+.panel-section{padding:22px 0;border-bottom:1px solid var(--line)}
+.panel-section:last-child{border-bottom:none;padding-bottom:0}
+.panel-label{font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:14px}
+.sig-bar-row{display:grid;grid-template-columns:110px 1fr 44px;gap:12px;align-items:center;padding:6px 0;font-size:.8rem}
+.sig-bar-row .k{color:var(--ink-soft)}
+.sig-track{height:3px;background:var(--paper-2);border-radius:99px;overflow:hidden}
+.sig-fill{height:100%;background:var(--rose);border-radius:99px;width:0;transition:width .9s var(--ease)}
+.sig-val{font-family:var(--mono);font-size:.72rem;text-align:right;color:var(--ink)}
+.person-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:.84rem}
+.person-row:first-of-type{border-top:none;padding-top:0}
+.person-role{font-family:var(--mono);font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint);min-width:46px}
+.person-name{font-weight:500;flex:1}
+.person-note{font-family:var(--mono);font-size:.68rem;color:var(--ink-faint);text-align:right}
+.person-note.bad{color:var(--rose)}
+.gw-row{display:flex;gap:14px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line);font-size:.82rem}
+.gw-row:first-of-type{border-top:none;padding-top:0}
+.gw-amt{font-family:var(--mono);font-size:.78rem;min-width:38px;font-weight:600}
+.gw-amt.credit{color:var(--ink)}
+.gw-amt.debit{color:var(--rose)}
+.gw-desc{color:var(--ink-soft);flex:1;line-height:1.45}
+.gw-date{font-family:var(--mono);font-size:.62rem;color:var(--ink-faint);white-space:nowrap}
+.gw-balance{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+.gw-balance .k{font-family:var(--mono);font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint)}
+.gw-balance .v{font-family:var(--mono);font-size:.95rem;font-weight:600}
+
+/* the machine speaks: the one dark surface, echoing the hero signal card */
+.posture{background:var(--coal);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:20px 22px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.posture .panel-label{color:var(--rose-bright);margin-bottom:8px}
+.posture p{font-size:.92rem;line-height:1.55;color:var(--on-coal)}
+
+/* ---------- METHODOLOGY ---------- */
+.method-grid{display:grid;grid-template-columns:1fr;gap:0;border-top:1px solid var(--line)}
+.method-row{display:grid;grid-template-columns:1fr;gap:14px;padding:30px 0;border-bottom:1px solid var(--line);align-items:center}
+@media(min-width:880px){.method-row{grid-template-columns:56px 1.1fr 2fr 90px}}
+.method-idx{font-family:var(--mono);font-size:.72rem;color:var(--ink-faint)}
+.method-row h3{font-size:1.15rem;font-weight:600;letter-spacing:-.015em}
+.method-row .desc{font-size:.88rem;color:var(--ink-soft);max-width:52ch}
+.method-weight{font-family:var(--mono);font-size:.86rem;font-weight:600;text-align:right}
+.w-track{height:4px;background:var(--paper-2);border-radius:99px;overflow:hidden;margin-top:10px}
+.w-fill{height:100%;background:var(--rose);width:0;transition:width 1s var(--ease)}
+
+/* ---------- ROADMAP ---------- */
+.road-row{display:grid;grid-template-columns:1fr;gap:20px;padding:44px 0;border-top:1px solid var(--line);align-items:start}
+@media(min-width:880px){
+  .road-row{grid-template-columns:1fr 1fr;gap:72px}
+  .road-row:nth-child(even) .road-text{order:2}
+  .road-row:nth-child(even) .road-aside{order:1;text-align:right}
+}
+.road-text h3{font-size:1.4rem;font-weight:700;letter-spacing:-.02em;margin-bottom:10px}
+.road-text p{color:var(--ink-soft);font-size:.95rem;max-width:52ch}
+.road-aside{font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);padding-top:8px}
+.road-aside b{display:block;font-size:2.6rem;letter-spacing:-.03em;color:var(--rose);font-weight:600;line-height:1;margin-bottom:6px}
+
+/* ---------- FOOTER ---------- */
+footer{border-top:1px solid var(--line);padding:56px 0;background:var(--paper-2)}
+.foot-grid{display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px;align-items:baseline}
+.foot-note{font-family:var(--mono);font-size:.7rem;color:var(--ink-faint);letter-spacing:.04em;line-height:1.8}
+
+/* ---------- PAGED MODE ---------- */
+.pagenav,.pagecount{display:none}
+@media(min-width:960px) and (min-height:620px){
+  html{scroll-snap-type:y mandatory}
+  .page{scroll-snap-align:start;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:88px 0 44px}
+  .page .wrap{width:100%}
+  .page-hero{padding-bottom:0}
+  .page-hero .hero{min-height:0;flex:1;padding-top:0;padding-bottom:32px}
+  .page-hero .marquee{flex-shrink:0}
+  section.page{padding-top:88px;padding-bottom:44px}
+  .page .sec-head{margin-bottom:44px}
+  .page .method-row{padding:20px 0}
+  .page-end{padding-bottom:0}
+  .page-end #roadmap{flex:1;display:flex;align-items:center;padding:88px 0 24px}
+  .page-end #roadmap .wrap{width:100%}
+  .page-end .road-row{padding:30px 0}
+  .page-end footer{flex-shrink:0}
+
+  .pagenav{position:fixed;right:26px;top:50%;transform:translateY(-50%);z-index:55;display:flex;flex-direction:column;gap:16px}
+  .pagenav a{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--ink-faint);position:relative;transition:all .3s var(--ease)}
+  .pagenav a:hover{border-color:var(--ink)}
+  .pagenav a:focus-visible{outline:2px solid var(--rose);outline-offset:3px}
+  .pagenav a.on{background:var(--rose);border-color:var(--rose);transform:scale(1.2)}
+  .pagenav a span{position:absolute;right:24px;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);opacity:0;white-space:nowrap;transition:opacity .25s var(--ease);pointer-events:none}
+  .pagenav a:hover span,.pagenav a.on span{opacity:1}
+  .pagenav.on-dark a{border-color:var(--on-coal-faint)}
+  .pagenav.on-dark a:hover{border-color:var(--on-coal)}
+  .pagenav.on-dark a span{color:var(--on-coal-soft)}
+  .pagecount{position:fixed;right:26px;bottom:24px;z-index:55;display:block;font-family:var(--mono);font-size:.66rem;letter-spacing:.12em;color:var(--ink-faint)}
+  .pagecount b{color:var(--ink);font-weight:600}
+  .pagecount.on-dark{color:var(--on-coal-faint)}
+  .pagecount.on-dark b{color:var(--on-coal)}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-snap-type:none}
+}
+
+/* ---------- REVEAL ---------- */
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+.reveal-d1{transition-delay:.08s}.reveal-d2{transition-delay:.16s}.reveal-d3{transition-delay:.24s}
+.reveal-d4{transition-delay:.32s}.reveal-d5{transition-delay:.4s}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  html{scroll-behavior:auto}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="pagenav" aria-label="Pages">
+  <a href="#top"><span>Read the room</span></a>
+  <a href="#argument"><span>The argument</span></a>
+  <a href="#ledger"><span>The ledger</span></a>
+  <a href="#method"><span>The index</span></a>
+  <a href="#roadmap"><span>Where this goes</span></a>
+</div>
+<div class="pagecount"><b id="pcCur">01</b> / 05</div>
+<nav id="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#top">keeptalking<span class="brand-dot"></span></a>
+    <span class="nav-tag">Relationship capital for procurement — concept</span>
+    <a class="nav-cta" href="#ledger">Open the ledger</a>
+  </div>
+</nav>
+
+<!-- PAGE 1: HERO -->
+<div class="page page-hero" id="top">
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <h1 class="reveal reveal-d1">AI knows the <span class="strike">contract</span><br>inside out. <span class="accent">You know<br>the people signing it.</span></h1>
+      <p class="hero-sub reveal reveal-d2">Benchmarks, uplift forecasts, clause extraction, going-in strategy — let the machines carry that half. Yours is the half no tool can do: <strong>the trust you've banked with the people on the other side of the table.</strong> Keep Talking is the ledger for your half of the deal.</p>
+      <div class="hero-actions reveal reveal-d3">
+        <a class="btn btn-solid" href="#ledger">See the relationship ledger</a>
+        <a class="btn btn-ghost" href="#method">How the index works</a>
+      </div>
+    </div>
+    <aside class="signal-card reveal reveal-d3" aria-label="Example soft signals">
+      <div class="signal-head">
+        <span class="signal-title">Soft signals · Arclight</span>
+        <span class="signal-live">Tracking</span>
+      </div>
+      <div class="signal-row"><span class="signal-k">AE tenure on account</span><span class="signal-v">14 mo</span></div>
+      <div class="signal-row"><span class="signal-k">Median reply time</span><span class="signal-v">26 h</span></div>
+      <div class="signal-row"><span class="signal-k">Exec sponsor last touch</span><span class="signal-v bad">117 d ago</span></div>
+      <div class="signal-row"><span class="signal-k">Open escalations</span><span class="signal-v bad">2</span></div>
+      <div class="signal-row"><span class="signal-k">Goodwill balance</span><span class="signal-v bad">−9</span></div>
+      <p class="signal-note">Renewal lands in 94 days with a 7.4% uplift on the table. <em>The benchmark says push back. The relationship says rebuild first.</em></p>
+    </aside>
+  </div>
+</header>
+
+<!-- MARQUEE -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <span>Deals don’t close in silence <i>◆</i> Trust has no API <i>◆</i> Goodwill compounds <i>◆</i> AE tenure is a signal <i>◆</i> Scar tissue is data <i>◆</i> The discount lives in the relationship <i>◆</i></span>
+    <span>Deals don’t close in silence <i>◆</i> Trust has no API <i>◆</i> Goodwill compounds <i>◆</i> AE tenure is a signal <i>◆</i> Scar tissue is data <i>◆</i> The discount lives in the relationship <i>◆</i></span>
+  </div>
+</div>
+</div><!-- /page-hero -->
+
+<!-- PAGE 2: SOLVED VS UNSOLVED -->
+<section class="page" id="argument">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="eyebrow">The argument</p>
+      <h2>Procurement automated the spreadsheet.<br>It never wrote down the handshake.</h2>
+      <p>Every AI procurement tool is pointed at the hard side of the deal. Meanwhile the vendor's CRM has forty fields about you. This is the asymmetry Keep Talking closes.</p>
+    </div>
+    <div class="ledger-compare">
+      <div class="compare-col reveal">
+        <p class="compare-label solved">Already solved by machines</p>
+        <div class="compare-item"><span class="compare-idx">01</span><div class="compare-body"><h3>Benchmark costs</h3><p>Per-seat pricing against market cohorts, on the fly.</p></div><span class="tag auto">Automated</span></div>
+        <div class="compare-item"><span class="compare-idx">02</span><div class="compare-body"><h3>Predict uplifts</h3><p>Renewal uplift forecasting from historical patterns.</p></div><span class="tag auto">Automated</span></div>
+        <div class="compare-item"><span class="compare-idx">03</span><div class="compare-body"><h3>Extract clauses</h3><p>Caps, notice windows and auto-renew traps pulled from contracts.</p></div><span class="tag auto">Automated</span></div>
+        <div class="compare-item"><span class="compare-idx">04</span><div class="compare-body"><h3>Draft going-in strategy</h3><p>Anchor, target, walk-away — generated in seconds.</p></div><span class="tag auto">Automated</span></div>
+      </div>
+      <div class="compare-col reveal reveal-d1">
+        <p class="compare-label unsolved">Still living in your head</p>
+        <div class="compare-item"><span class="compare-idx">05</span><div class="compare-body"><h3>Goodwill balance</h3><p>Favors given and taken. Who accepted a true-up without a fight. Who covered for whom.</p></div><span class="tag unbanked">Unbanked</span></div>
+        <div class="compare-item"><span class="compare-idx">06</span><div class="compare-body"><h3>Account-team trust</h3><p>Whether your AE will fight internally for your exception — or just forward the email.</p></div><span class="tag unbanked">Unbanked</span></div>
+        <div class="compare-item"><span class="compare-idx">07</span><div class="compare-body"><h3>Executive access</h3><p>Whether the vendor's VP knows your company's name before the renewal call.</p></div><span class="tag unbanked">Unbanked</span></div>
+        <div class="compare-item"><span class="compare-idx">08</span><div class="compare-body"><h3>Escalation scar tissue</h3><p>The outage you escalated publicly. The tone the last negotiation ended on. It all carries forward.</p></div><span class="tag unbanked">Unbanked</span></div>
+        <p class="compare-punch">When your category manager resigns, this entire column walks out the door with them. <em>Relationship capital deserves a ledger of record.</em></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LEDGER -->
+<section class="page" id="ledger">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="eyebrow">The ledger · Live demo</p>
+      <h2>Six vendors, ranked by relationship capital — not spend.</h2>
+      <p>Select a vendor. The panel blends what the contract says with what the relationship remembers, and recommends a going-in posture built on both. Six vendors here — wired to your spend data and supplier master, this runs live across the entire supplier base.</p>
+    </div>
+    <div class="ledger-layout">
+      <div class="ledger-left reveal">
+        <div id="vendorList" role="listbox" aria-label="Vendor relationship ledger"></div>
+        <p class="ledger-footnote">Ranked by relationship capital · Index 0–100 · Demo data, deliberately messy — like real relationships.</p>
+      </div>
+      <div class="ledger-right reveal reveal-d1">
+      <div class="panel" id="panel" aria-live="polite">
+        <div class="panel-head">
+          <div>
+            <h3 id="pName"></h3>
+            <p class="meta" id="pMeta"></p>
+          </div>
+          <div class="ring-wrap">
+            <svg width="92" height="92" viewBox="0 0 92 92" aria-hidden="true">
+              <circle class="ring-bg" cx="46" cy="46" r="40"></circle>
+              <circle class="ring-fg" id="ringFg" cx="46" cy="46" r="40"></circle>
+            </svg>
+            <div class="ring-num"><b id="pIndex">0</b><span>Capital</span></div>
+          </div>
+        </div>
+        <div class="panel-section">
+          <p class="panel-label">Signal breakdown</p>
+          <div id="pSignals"></div>
+        </div>
+        <div class="panel-section">
+          <p class="panel-label">People map</p>
+          <div id="pPeople"></div>
+        </div>
+        <div class="panel-section">
+          <p class="panel-label">Goodwill ledger</p>
+          <div id="pGoodwill"></div>
+          <div class="gw-balance"><span class="k">Running balance</span><span class="v" id="pBalance"></span></div>
+        </div>
+        <div class="panel-section">
+          <div class="posture">
+            <p class="panel-label">Going-in posture</p>
+            <p id="pPosture"></p>
+          </div>
+        </div>
+      </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- METHODOLOGY -->
+<section class="page" id="method">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="eyebrow">The index</p>
+      <h2>Five signals. One number your benchmark can't see.</h2>
+      <p>The Relationship Capital Index weights the soft signals that decide how a renewal actually goes. Every signal is observable — none of them live in the contract.</p>
+    </div>
+    <div class="method-grid">
+      <div class="method-row reveal"><span class="method-idx">S1</span><div><h3>Reciprocity</h3><div class="w-track"><div class="w-fill" data-w="25"></div></div></div><p class="desc">The goodwill balance — concessions given versus favors received, logged like transactions. Surpluses are spendable at renewal.</p><span class="method-weight">25%</span></div>
+      <div class="method-row reveal"><span class="method-idx">S2</span><div><h3>Continuity</h3><div class="w-track"><div class="w-fill" data-w="25"></div></div></div><p class="desc">AE and CSM tenure on your account. Three account-team changes in eighteen months means you're renegotiating with a stranger.</p><span class="method-weight">25%</span></div>
+      <div class="method-row reveal"><span class="method-idx">S3</span><div><h3>Access</h3><div class="w-track"><div class="w-fill" data-w="20"></div></div></div><p class="desc">Executive sponsorship recency. If their VP hasn't touched your account in a quarter, your exception request dies in middle management.</p><span class="method-weight">20%</span></div>
+      <div class="method-row reveal"><span class="method-idx">S4</span><div><h3>Responsiveness</h3><div class="w-track"><div class="w-fill" data-w="15"></div></div></div><p class="desc">Median reply time and follow-through rate. How a vendor behaves at month 7 predicts how they'll behave at month 11.</p><span class="method-weight">15%</span></div>
+      <div class="method-row reveal"><span class="method-idx">S5</span><div><h3>Scar tissue</h3><div class="w-track"><div class="w-fill" data-w="15"></div></div></div><p class="desc">Escalation recency, severity and resolution tone. Conflict isn't fatal — unresolved conflict walking into a negotiation is.</p><span class="method-weight">15%</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- PAGE 5: ROADMAP + FOOTER -->
+<div class="page page-end">
+<section id="roadmap">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="eyebrow">Where this goes</p>
+      <h2>From concept to category memory.</h2>
+    </div>
+    <div>
+      <div class="road-row reveal"><div class="road-text"><h3>Plugged into spend</h3><p>The ledger sits on top of your spend cube, CLM and supplier master, so capital scores refresh in real time and every going-in recommendation merges price leverage with trust leverage — one brief, both halves of the deal.</p></div><div class="road-aside"><b>01</b>Integration</div></div>
+      <div class="road-row reveal"><div class="road-text"><h3>Passive signal capture</h3><p>Continuity, responsiveness and access are inferred from calendar and email metadata — no manual logging, no data-entry burden, and it scales to thousands of suppliers, not the ten you remember to update.</p></div><div class="road-aside"><b>02</b>Automation</div></div>
+      <div class="road-row reveal"><div class="road-text"><h3>Team memory</h3><p>Relationship capital that survives attrition. When a category manager leaves, the goodwill ledger, people map and scar tissue stay with the organization.</p></div><div class="road-aside"><b>03</b>Resilience</div></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-grid">
+    <a class="brand" href="#top">keeptalking<span class="brand-dot"></span></a>
+    <p class="foot-note">Concept demo · Static HTML, zero dependencies<br>Drop <span style="color:var(--ink)">index.html</span> into any repo — GitHub Pages ready · All vendors and people are fictional</p>
+  </div>
+</footer>
+</div><!-- /page-end -->
+<script>
+(function(){
+"use strict";
+var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- DATA ---------- */
+var VENDORS = [
+  {
+    id:"tandemline", name:"Tandemline", cat:"CPQ / Quote-to-Cash", arr:"$146,900", renewal:"286 d",
+    index:89.4, temp:"strong", tempLabel:"Strong",
+    signals:[["Reciprocity",94],["Continuity",91],["Access",88],["Responsiveness",90],["Scar tissue",82]],
+    people:[
+      ["AE","Ingrid Solheim","4.2 yr on account",false],
+      ["CSM","Daniel Reyes-Fukuda","2.1 yr · replies < 4h",false],
+      ["Exec","Amara Chetty, VP Sales","Touched 12 d ago",false]
+    ],
+    goodwill:[
+      ["+15","Signed early renewal to help their Q4 close","Nov 24","credit"],
+      ["+10","Gave a reference call for their Series C diligence","Mar 25","credit"],
+      ["+8","Piloted their beta module, filed 11 bug reports","Jan 26","credit"],
+      ["−6","Asked for out-of-cycle seat true-down mid-term","May 26","debit"]
+    ],
+    balance:"+27",
+    posture:"Capital surplus. This is the account where you ask for the favor nobody prices — a contractual benchmark clause, a named-support upgrade at no cost, or flat pricing across a 3-year term. Spend the goodwill before it expires with the people who remember earning it."
+  },
+  {
+    id:"fernhollow", name:"Fernhollow", cat:"HRIS / People Ops", arr:"$268,340", renewal:"212 d",
+    index:82.1, temp:"warm", tempLabel:"Warm",
+    signals:[["Reciprocity",86],["Continuity",84],["Access",72],["Responsiveness",88],["Scar tissue",79]],
+    people:[
+      ["AE","Marcus Oyelaran","3 yr on account",false],
+      ["CSM","Beatriz Anand-Koh","11 mo · replies < 8h",false],
+      ["Exec","Tomas Lindqvist, CRO","Touched 64 d ago",false]
+    ],
+    goodwill:[
+      ["+12","Co-authored a public case study with their team","Aug 25","credit"],
+      ["+9","Absorbed a 4.1% uplift without escalating","Feb 25","credit"],
+      ["−4","Pushed a payment run 20 days past terms","Apr 26","debit"],
+      ["+7","Flagged a billing error in their favor, returned it","Jun 26","credit"]
+    ],
+    balance:"+24",
+    posture:"Healthy reserves, but exec touch is aging. Book a sponsor QBR this quarter, then trade goodwill for term: propose a 3-year flat with expansion credits. Their CRO signed the case study — make sure he's in the room when you ask."
+  },
+  {
+    id:"veristone", name:"Veristone", cat:"ITSM Platform", arr:"$208,610", renewal:"157 d",
+    index:64.8, temp:"stable", tempLabel:"Stable",
+    signals:[["Reciprocity",58],["Continuity",76],["Access",51],["Responsiveness",74],["Scar tissue",68]],
+    people:[
+      ["AE","Rohan Meiklejohn","2.6 yr on account",false],
+      ["CSM","Yuki Aldervane","1.4 yr · replies ~ 14h",false],
+      ["Exec","No active sponsor","Never engaged",true]
+    ],
+    goodwill:[
+      ["+6","Renewed on time, no negotiation drama","Oct 25","credit"],
+      ["−3","Declined their user-conference speaking ask","Jan 26","debit"],
+      ["+4","Expanded 22 seats without an RFP","Mar 26","credit"]
+    ],
+    balance:"+7",
+    posture:"Reliable but transactional — the relationship is coasting, not compounding. Small deposits now (a reference, a roadmap workshop, an intro to your platform team) are cheap and will compound before the FY renewal. Also: you have no exec sponsor. Fix that before you need one."
+  },
+  {
+    id:"quillon", name:"Quillon", cat:"Security / SIEM", arr:"$531,200", renewal:"41 d",
+    index:58.3, temp:"unproven", tempLabel:"Unproven",
+    signals:[["Reciprocity",50],["Continuity",44],["Access",62],["Responsiveness",71],["Scar tissue",65]],
+    people:[
+      ["AE","Saoirse Battacharya","5 mo on account",true],
+      ["CSM","Unassigned since March","Gap: 4 mo",true],
+      ["Exec","Priya Ramachandran, SVP","Intro call only",false]
+    ],
+    goodwill:[
+      ["+5","Their SVP joined the kickoff personally","Feb 26","credit"],
+      ["−2","Missed the promised SSO migration date by 3 wk","Apr 26","debit"],
+      ["+3","Comped 60 days of premium support unprompted","May 26","credit"]
+    ],
+    balance:"+6",
+    posture:"No trust reserves yet, and the renewal is 41 days out — too late to build any. Anchor purely on benchmark and keep the tone clinical: this negotiation is a transaction, and that's fine. Use it to establish precedent; start banking the relationship in year two."
+  },
+  {
+    id:"arclight", name:"Arclight", cat:"Observability / APM", arr:"$412,800", renewal:"94 d",
+    index:48.7, temp:"strained", tempLabel:"Strained",
+    signals:[["Reciprocity",41],["Continuity",63],["Access",28],["Responsiveness",52],["Scar tissue",34]],
+    people:[
+      ["AE","Priya Venkataraman","14 mo on account",false],
+      ["CSM","Felix Obuya-Grant","9 mo · replies ~ 26h",false],
+      ["Exec","Hana Sørensen, VP CS","Lapsed 117 d",true]
+    ],
+    goodwill:[
+      ["+8","Accepted a mid-term usage true-up without dispute","Sep 25","credit"],
+      ["−12","Escalated the P1 ingestion outage on a joint exec call","Dec 25","debit"],
+      ["−5","Their AE's exception request died internally, unanswered","Feb 26","debit"]
+    ],
+    balance:"−9",
+    posture:"Rebuild before you negotiate. A 7.4% uplift is on the table and your benchmark says push back hard — but you're walking in with a goodwill deficit and a lapsed sponsor. Sequence it: exec QBR first, close the two open escalations, then open pricing. Negotiating from −9 turns a discount conversation into a grudge match."
+  },
+  {
+    id:"bramwick", name:"Bramwick", cat:"Cloud Comms / CCaaS", arr:"$324,750", renewal:"128 d",
+    index:31.2, temp:"cold", tempLabel:"Cold",
+    signals:[["Reciprocity",29],["Continuity",18],["Access",22],["Responsiveness",38],["Scar tissue",47]],
+    people:[
+      ["AE","Third AE in 18 mo","Assigned 6 wk ago",true],
+      ["CSM","Rotating pool","No named contact",true],
+      ["Exec","No active sponsor","Never engaged",true]
+    ],
+    goodwill:[
+      ["−7","Two quarters of SLA credits requested and contested","Nov 25","debit"],
+      ["−4","Renewal quote arrived 11 days before notice deadline","Jan 26","debit"],
+      ["+2","New AE proactively flagged an unused SKU","Jun 26","credit"]
+    ],
+    balance:"−9",
+    posture:"The relationship is unbanked — three AEs in eighteen months means nobody on their side is invested in you. Treat this as pure transaction: run a parallel RFP for leverage, hold the notice deadline, and let the numbers do all the talking. If the new AE wants to change the pattern, the door's open — but they build the bridge, not you."
+  }
+];
+
+/* ---------- HELPERS ---------- */
+function el(html){var t=document.createElement("template");t.innerHTML=html.trim();return t.content.firstChild;}
+function countUp(node,target,decimals,dur){
+  if(reduced){node.textContent=target.toFixed(decimals);return;}
+  var start=null;
+  function step(ts){
+    if(!start)start=ts;
+    var p=Math.min((ts-start)/dur,1);
+    var eased=1-Math.pow(1-p,3);
+    node.textContent=(target*eased).toFixed(decimals);
+    if(p<1)requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+/* ---------- VENDOR LIST ---------- */
+var list=document.getElementById("vendorList");
+VENDORS.forEach(function(v,i){
+  var row=el(
+    '<button class="vendor-row temp-'+v.temp+'" role="option" aria-selected="false" data-id="'+v.id+'">'+
+    '<span class="v-rank">'+("0"+(i+1)).slice(-2)+'</span>'+
+    '<span><span class="v-name">'+v.name+'</span><span class="v-meta">'+v.cat+' \u00b7 '+v.arr+' ARR \u00b7 renews '+v.renewal+'</span></span>'+
+    '<span class="v-right"><span class="v-index">'+v.index.toFixed(1)+'</span><span class="v-temp"><span class="temp-dot"></span>'+v.tempLabel+'</span></span>'+
+    '</button>');
+  row.addEventListener("click",function(){select(v.id);});
+  list.appendChild(row);
+});
+
+/* ---------- DETAIL PANEL ---------- */
+var CIRC=2*Math.PI*40;
+var ring=document.getElementById("ringFg");
+ring.style.strokeDasharray=CIRC;
+ring.style.strokeDashoffset=CIRC;
+
+function select(id){
+  var v=VENDORS.find(function(x){return x.id===id;});
+  if(!v)return;
+  list.querySelectorAll(".vendor-row").forEach(function(r){
+    var active=r.dataset.id===id;
+    r.classList.toggle("active",active);
+    r.setAttribute("aria-selected",active?"true":"false");
+  });
+  document.getElementById("pName").textContent=v.name;
+  document.getElementById("pMeta").textContent=v.cat+" · "+v.arr+" ARR · renews in "+v.renewal;
+  countUp(document.getElementById("pIndex"),v.index,1,900);
+  ring.style.strokeDashoffset=CIRC*(1-v.index/100);
+
+  var sig=document.getElementById("pSignals");sig.innerHTML="";
+  v.signals.forEach(function(s){
+    var r=el('<div class="sig-bar-row"><span class="k">'+s[0]+'</span><span class="sig-track"><span class="sig-fill" style="display:block"></span></span><span class="sig-val">'+s[1]+'</span></div>');
+    sig.appendChild(r);
+    var fill=r.querySelector(".sig-fill");
+    requestAnimationFrame(function(){requestAnimationFrame(function(){fill.style.width=s[1]+"%";});});
+  });
+
+  var ppl=document.getElementById("pPeople");ppl.innerHTML="";
+  v.people.forEach(function(p){
+    ppl.appendChild(el('<div class="person-row"><span class="person-role">'+p[0]+'</span><span class="person-name">'+p[1]+'</span><span class="person-note'+(p[3]?' bad':'')+'">'+p[2]+'</span></div>'));
+  });
+
+  var gw=document.getElementById("pGoodwill");gw.innerHTML="";
+  v.goodwill.forEach(function(g){
+    gw.appendChild(el('<div class="gw-row"><span class="gw-amt '+g[3]+'">'+g[0]+'</span><span class="gw-desc">'+g[1]+'</span><span class="gw-date">'+g[2]+'</span></div>'));
+  });
+  var bal=document.getElementById("pBalance");
+  bal.textContent=v.balance;
+  bal.style.color=v.balance.charAt(0)==="−"?"var(--rose)":"var(--ink)";
+  document.getElementById("pPosture").textContent=v.posture;
+}
+select("arclight");
+
+/* ---------- NAV SCROLL ---------- */
+var nav=document.getElementById("nav");
+var ticking=false;
+window.addEventListener("scroll",function(){
+  if(!ticking){
+    requestAnimationFrame(function(){
+      nav.classList.toggle("scrolled",window.scrollY>24);
+      ticking=false;
+    });
+    ticking=true;
+  }
+},{passive:true});
+nav.classList.toggle("scrolled",window.scrollY>24);
+
+/* ---------- REVEALS + WEIGHT BARS ---------- */
+var io=new IntersectionObserver(function(entries){
+  entries.forEach(function(e){
+    if(e.isIntersecting){
+      e.target.classList.add("in");
+      e.target.querySelectorAll(".w-fill").forEach(function(f){f.style.width=f.dataset.w+"%";});
+      io.unobserve(e.target);
+    }
+  });
+},{threshold:0.15,rootMargin:"0px 0px -8% 0px"});
+document.querySelectorAll(".reveal").forEach(function(n){io.observe(n);});
+
+/* ---------- PAGE RAIL ---------- */
+var pages=[].slice.call(document.querySelectorAll(".page"));
+var rail=document.querySelector(".pagenav");
+var dots=rail?[].slice.call(rail.querySelectorAll("a")):[];
+var counter=document.querySelector(".pagecount");
+var counterNum=document.getElementById("pcCur");
+if(pages.length&&dots.length){
+  var pio=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(!e.isIntersecting)return;
+      var i=pages.indexOf(e.target);
+      if(i<0)return;
+      dots.forEach(function(d,j){d.classList.toggle("on",j===i);});
+      counterNum.textContent=("0"+(i+1)).slice(-2);
+      var dark=e.target.classList.contains("dark");
+      rail.classList.toggle("on-dark",dark);
+      counter.classList.toggle("on-dark",dark);
+    });
+  },{threshold:0.35});
+  pages.forEach(function(p){pio.observe(p);});
+}
+})();
+</script>
+</body>
+</html>
